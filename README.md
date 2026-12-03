@@ -145,7 +145,20 @@ An end-to-end Subscriber Retention & Support Copilot built on synthetic Tata Pla
 
 ## Part B
 
-*To be completed.*
+Selected model: random forest. It has the lower validation cost (INR 53,100 vs 56,400). Your justification must use validation cost, not test cost. On the test set, logistic regression was cheaper (INR 51,000 vs 54,900), but you must not switch to it for that reason. That would be choosing on the test set. State that openly.
+
+Accuracy vs explainability: Logistic regression is nearly as good (validation cost is only 6% higher) and its coefficients are easy to explain to the retention desk. The random forest wins on the validation cost, the stated selection rule, so it is the pick. Say that you accept it is harder to explain and rely on feature importances to compensate.
+
+More consistent model: Logistic regression (std 0.035 vs 0.061). A model that varies less across folds is more likely to perform the same on new data.
+
+Business readings:
+support_calls_90d (+1.075 coefficient, RF importance 0.196): more calls to the support desk means higher churn risk.
+tenure_months (−0.511): longer-tenured subscribers are less likely to leave.
+n_failed_6m (+0.211): more failed recharges means higher risk.
+
+Top five RF features: support_calls_90d 0.196, recency_days 0.091, tenure_months 0.082, n_success_6m 0.079, hd_hours_per_week 0.067.
+
+Leakage sentence (two sentences): The 0.983 / 0.961 model uses closure_request_logged, which is recorded while a subscriber is leaving, and next_cycle_recharge_inr, which is blank for churners and known only after the next cycle. At prediction time neither exists, so the model would be reading the answer rather than predicting it.
 
 ## Part C
 

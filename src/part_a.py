@@ -8,7 +8,7 @@ subs = pd.read_csv(f"{RAW}/subscribers.csv")
 rech = pd.read_csv(f"{RAW}/recharges.csv")
 plans = pd.read_csv(f"{RAW}/plans.csv")
 
-# ---------------- AUDIT ----------------
+#AUDIT
 def audit(df, name):
     print(f"\n=== {name}: shape {df.shape} ===")
     print(df.dtypes)
@@ -27,7 +27,7 @@ print("rech rows", len(rech), "| exact dups", rech.duplicated().sum(), "| distin
 print("non-numeric amount", (amt_num_raw.isna() & rech.amount_inr.notna()).sum(), "| raw status", rech.status.nunique(),
       "| orphan subscriber_id", (~rech.subscriber_id.isin(subs.subscriber_id)).sum())
 
-# ---------------- CLEAN SUBSCRIBERS ----------------
+#CLEAN SUBSCRIBERS
 s = subs.drop_duplicates().copy()
 print("\nsubscribers dups removed:", len(subs) - len(s))
 
@@ -51,7 +51,7 @@ print(s.city.value_counts()); print(s.auto_renew.value_counts())
 print("missing age", s.age.isna().sum(), "| missing payment_mode", s.payment_mode.isna().sum(),
       "| churned", s.churned.sum(), f"({s.churned.mean()*100:.2f}%)")
 
-# ---------------- CLEAN RECHARGES ----------------
+#CLEAN RECHARGES
 r = rech.drop_duplicates()
 print("\nrecharge dups removed:", len(rech) - len(r))
 n0 = len(r)
@@ -70,12 +70,12 @@ r["recharge_date"] = pd.to_datetime(r.recharge_date)
 print(r.status.value_counts())
 print("total successful INR:", r.loc[r.status == "success", "amount_inr"].sum())
 
-# ---------------- SAVE CSVs ----------------
+#SAVE CSVs
 s.to_csv(f"{CLEAN}/subscribers.csv", index=False)
 r.to_csv(f"{CLEAN}/recharges.csv", index=False)
 plans.to_csv(f"{CLEAN}/plans.csv", index=False)
 
-# ---------------- SQLITE ----------------
+#SQLITE
 if os.path.exists("data/tataplay.db"): os.remove("data/tataplay.db")
 con = sqlite3.connect("data/tataplay.db")
 s.to_sql("subscribers", con, index=False)
@@ -83,7 +83,7 @@ r_db = r.copy(); r_db["recharge_date"] = r_db.recharge_date.dt.strftime("%Y-%m-%
 r_db.to_sql("recharges", con, index=False)
 plans.to_sql("plans", con, index=False)
 
-# ---------------- RUN sql/queries.sql ----------------
+#RUN sql/queries.sql
 text = open("sql/queries.sql").read()
 chunks = [c for c in re.split(r"(?m)^(?=-- Q\d)", text) if c.strip()]
 res = {}
@@ -99,7 +99,7 @@ print("row_number=1 per city:\n", q3[q3.rn == 1].groupby("city").size())
 print("Kolkata top 4:\n", q3[q3.city == "Kolkata"].head(4).to_string(index=False))
 print("Q4 final running total:", res["Q4"].running_total.iloc[-1], "| rows:", len(res["Q4"]))
 
-# pandas cross-check of Q1
+#pandas cross-check of Q1
 m = (r[r.status == "success"].merge(s[["subscriber_id", "plan_id"]], on="subscriber_id")
        .merge(plans, on="plan_id"))
 g = m.groupby("plan_name").agg(revenue=("amount_inr", "sum"), avg=("amount_inr", "mean"),
