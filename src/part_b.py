@@ -10,26 +10,14 @@ from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.makedirs("outputs", exist_ok=True)
 subs = pd.read_csv("data/clean/subscribers.csv")
 rech = pd.read_csv("data/clean/recharges.csv", parse_dates=["recharge_date"])
-SNAP = pd.Timestamp("2026-03-31")
+from features import build_features, NUM, CAT, FEAT
+df = build_features(subs, rech)
 
-#recharge features as of 2026-03-31
-succ = rech[rech.status == "success"]
-fail = rech[rech.status == "failed"]
-feat = pd.DataFrame({"subscriber_id": subs.subscriber_id})
-feat["n_success_6m"] = feat.subscriber_id.map(succ.groupby("subscriber_id").size()).fillna(0).astype(int)
-feat["n_failed_6m"] = feat.subscriber_id.map(fail.groupby("subscriber_id").size()).fillna(0).astype(int)
-last = succ.groupby("subscriber_id").recharge_date.max()
-feat["recency_days"] = feat.subscriber_id.map((SNAP - last).dt.days)
-df = subs.merge(feat, on="subscriber_id")
-
-NUM = ["tenure_months", "age", "add_on_count", "monthly_recharge_inr", "hours_watched_per_week",
-       "hd_hours_per_week", "sports_hours_per_week", "channels_watched", "support_calls_90d",
-       "n_success_6m", "n_failed_6m", "recency_days"]
-CAT = ["city", "plan_id", "payment_mode", "auto_renew"]
-FEAT = NUM + CAT
 LEAK_NUM, LEAK_CAT = ["next_cycle_recharge_inr"], ["closure_request_logged"]
 
 y = df["churned"]
