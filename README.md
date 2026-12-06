@@ -18,7 +18,7 @@ I used Python 3.11/3.12 with `pandas==3.1.1`, `numpy==2.4.6`, `scikit-learn==1.9
 Run everything from the repository root, in this order:
 
 1. `python -m venv .venv`
-2. `.venv\Scripts\activate` (Windows) or `source .venv/bin/activate` (Mac/Linux)
+2. `.venv\Scripts\activate` (Windows) 
 3. `pip install -r requirements.txt`
 4. `python generate_data.py` — the last line should read `generated: subscribers=2415 recharges_raw=13055 tickets=150 policy_files=5`
 5. `python src/part_a.py`
